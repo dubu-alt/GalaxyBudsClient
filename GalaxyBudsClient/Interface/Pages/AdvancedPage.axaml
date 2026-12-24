@@ -46,6 +46,31 @@
                     </Interaction.Behaviors>
                 </controls:SettingsSwitchItem>
 
+                <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvVoiceCommands}}"
+                                             Description="{Binding VoiceCommandsDescription}"
+                                             IsChecked="{Binding IsVoiceCommandsEnabled}"
+                                             Symbol="MicPulse">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="VoiceCommands" />
+                    </Interaction.Behaviors>
+                </controls:SettingsSwitchItem>
+
+                <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvAutomaticEarDetection}}"
+                                             Description="{ext:Translate {x:Static i18N:Keys.AdvAutomaticEarDetectionDesc}}"
+                                             IsChecked="{Binding IsAutomaticEarDetectionEnabled}"
+                                             IsEnabled="{Binding HasEarDetectionSetting}"
+                                             Symbol="ArrowSwap">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="AutomaticEarDetection" />
+                    </Interaction.Behaviors>
+                </controls:SettingsSwitchItem>
+
+                <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.NcAutoPause}}"
+                                             Description="{ext:Translate {x:Static i18N:Keys.NcAutoPauseDescription}}"
+                                             IsVisible="{Binding ShowAutoPause}"
+                                             IsChecked="{Binding IsAutoPauseEnabled}"
+                                             Symbol="PauseCircle" />
+
                 <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvSeamless}}"
                                              Description="{ext:Translate {x:Static i18N:Keys.AdvSeamlessDesc}}"
                                              IsChecked="{Binding IsSeamlessConnectionEnabled}"
@@ -97,6 +122,16 @@
                         <ext:RequiresFeatureBehavior Feature="ExtraClearCallSound" />
                     </Interaction.Behaviors>
                 </controls:SettingsSwitchItem>
+
+                <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvAdjustSoundSync}}"
+                                             Description="{ext:Translate {x:Static i18N:Keys.AdvAdjustSoundSyncDesc}}"
+                                             IsChecked="{Binding IsAdjustSoundSyncEnabled}"
+                                             Symbol="Games"
+                                             IsClickEnabled="True">
+                    <Interaction.Behaviors>
+                        <ext:GameModeBehavior />
+                    </Interaction.Behaviors>
+                </controls:SettingsSwitchItem>
             </controls:SettingsGroup>
 
             <controls:SettingsGroup>
@@ -131,6 +166,20 @@
                         <ext:RequiresConnectedDeviceBehavior />
                     </Interaction.Behaviors>
                 </controls:SettingsSymbolItem>
+
+                <!-- Temporarily hidden: 360 Audio entry
+                <controls:SettingsSymbolItem Name="SpatialAudio"
+                                             Content="{ext:Translate {x:Static i18N:Keys.PageSpatialAudio}}"
+                                             Description="{ext:Translate {x:Static i18N:Keys.SpatialAudioDesc}}"
+                                             Symbol="SoundWaveCircle"
+                                             ActionSymbol="ChevronRight"
+                                             IsClickEnabled="True">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="SpatialSensor" />
+                        <ext:RequiresConnectedDeviceBehavior />
+                    </Interaction.Behaviors>
+                </controls:SettingsSymbolItem>
+                -->
 
                 <controls:SettingsSymbolItem Name="Rename"
                                              Content="{ext:Translate {x:Static i18N:Keys.Rename}}"

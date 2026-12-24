@@ -208,6 +208,8 @@ If the official Samsung Wearable app is active alongside this app, connection is
     <sys:String x:Key="touchpad_gesture_triple_desc">Play previous track</sys:String>
     <sys:String x:Key="touchpad_gesture_hold">Touch and hold</sys:String>
     <sys:String x:Key="touchpad_gesture_hold_desc">Execute custom action</sys:String>
+    <sys:String x:Key="touchpad_gesture_swipe">Swipe</sys:String>
+    <sys:String x:Key="touchpad_gesture_swipe_desc">Swipe up or down to adjust the volume</sys:String>
     <sys:String x:Key="touchpad_gesture_double_for_call">Double tap during call</sys:String>
     <sys:String x:Key="touchpad_gesture_double_for_call_desc">Answer call or end call</sys:String>
     <sys:String x:Key="touchpad_gesture_hold_for_call">Touch and hold during call</sys:String>
@@ -231,6 +233,14 @@ If the official Samsung Wearable app is active alongside this app, connection is
     <sys:String x:Key="touchpad_noise_control_mode_anc_amb">ANC ↔ Ambient sound</sys:String>
     <sys:String x:Key="touchpad_noise_control_mode_anc_off">ANC ↔ Off</sys:String>
     <sys:String x:Key="touchpad_noise_control_mode_amb_off">Ambient sound ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_adaptive">ANC ↔ Adaptive</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_amb_adaptive">Ambient sound ↔ Adaptive</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_adaptive_off">Adaptive ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_amb_off">ANC ↔ Ambient sound ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_adaptive_amb">ANC ↔ Adaptive ↔ Ambient sound</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_adaptive_off">ANC ↔ Adaptive ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_amb_adaptive_off">Ambient sound ↔ Adaptive ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_all">All modes</sys:String>
 
     <!--Custom touchpad action page-->
     <sys:String x:Key="cact_header">Define a custom long-press action</sys:String>
@@ -469,7 +479,8 @@ Measure level: Select a vertical span to measure the battery level difference be
     <sys:String x:Key="settings_multipoint_auto_description">Your earbuds normally drop your phone as soon as a non-Samsung device connects, unless the Galaxy Wearable app is signed in. Enabling this writes the missing version marker to your earbuds every time they connect, which lets both devices stay connected. The earbuds keep the marker only until they power down, so putting them back in the case clears it.</sys:String>
     <sys:String x:Key="settings_multipoint_apply">Apply now</sys:String>
     <sys:String x:Key="settings_multipoint_apply_description">Write the marker again. Your earbuds will briefly disconnect and reconnect.</sys:String>
-    <sys:String x:Key="settings_multipoint_applied">Multipoint unlocked. Connect your phone to test it.</sys:String>
+    <sys:String x:Key="settings_multipoint_applied">The earbuds confirmed the multipoint setting. Connect a second device to test it.</sys:String>
+    <sys:String x:Key="settings_multipoint_unconfirmed">The earbuds did not confirm the multipoint setting. Connect a second device to check whether both stay connected.</sys:String>
     <sys:String x:Key="settings_multipoint_failed">Could not unlock multipoint. Make sure your earbuds are connected and try again.</sys:String>
 
     <!--Factory reset-->
@@ -532,12 +543,24 @@ You might need to manually reconnect your earbuds.</sys:String>
     <!--Noise control-->
     <sys:String x:Key="nc_header">Noise control</sys:String>
     <sys:String x:Key="nc_as_anc_description">Reduce background noises</sys:String>
+    <sys:String x:Key="nc_adaptive_description">Automatically blend ANC and ambient sound based on your surroundings</sys:String>
+    <sys:String x:Key="nc_auto_pause">Auto pause and resume</sys:String>
+    <sys:String x:Key="nc_auto_pause_description">Pause media playback when removing an earbud and resume when worn again</sys:String>
+    <sys:String x:Key="nc_adaptive_volume">Adaptive volume</sys:String>
+    <sys:String x:Key="nc_adaptive_volume_description">Automatically adjust the media volume based on your environment</sys:String>
+    <sys:String x:Key="nc_siren_detect">Siren detection</sys:String>
+    <sys:String x:Key="nc_siren_detect_description">Lower the media volume automatically when a siren is detected nearby</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction">Loud sound reduction</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction_description">Reduce the volume of loud noises in ambient sound mode</sys:String>
+    <sys:String x:Key="eq_adaptive">Adaptive EQ</sys:String>
+    <sys:String x:Key="eq_adaptive_description">Optimize the sound automatically based on the fit of the earbuds</sys:String>
     <sys:String x:Key="nc_one_earbud">Noise controls with one earbud</sys:String>
     <sys:String x:Key="nc_one_earbud_description">Noise controls normally require two earbuds to prevent discomfort, enable this to allow it with only one earbud</sys:String>
     <sys:String x:Key="nc_anc_level">High sensitivity</sys:String>
     <sys:String x:Key="nc_anc_level_description">Stronger noise cancelling effect</sys:String>
+    <sys:String x:Key="nc_anc_strength">Noise cancelling strength</sys:String>
     <sys:String x:Key="nc_ambient">Customize ambient sound</sys:String>
-    <sys:String x:Key="nc_ambient_description">Configure ambient sound tone and volume (if available)</sys:String>
+    <sys:String x:Key="nc_ambient_description">Adjust ambient sound volume and other settings available for your earbuds</sys:String>
     <sys:String x:Key="nc_voicedetect">Conversation detection</sys:String>
     <sys:String x:Key="nc_voicedetect_description">When your voice is detected, automatically turn on Ambient sound and lower media volume to make conversation easier</sys:String>
     <sys:String x:Key="nc_voicedetect_timeout">Conversation timeout</sys:String>
@@ -551,6 +574,9 @@ You might need to manually reconnect your earbuds.</sys:String>
     <sys:String x:Key="nc_as_custom_volume_l">Ambient sound volume (left)</sys:String>
     <sys:String x:Key="nc_as_custom_volume_r">Ambient sound volume (right)</sys:String>
     <sys:String x:Key="nc_as_custom_tone">Ambient sound tone</sys:String>
+    <sys:String x:Key="nc_as_voice_boost">Boost voices in front of you</sys:String>
+    <sys:String x:Key="nc_as_voice_boost_description">Wear at least one earbud and end any calls before adjusting this setting.</sys:String>
+    <sys:String x:Key="nc_as_noise_reduction">Background noise reduction</sys:String>
     <sys:String x:Key="nc_as_custom_tone_clear">Clear</sys:String>
     <sys:String x:Key="nc_as_custom_tone_soft">Soft</sys:String>
     <sys:String x:Key="nc_as_custom_tone_neutral">Neutral</sys:String>
@@ -573,6 +599,10 @@ You might need to manually reconnect your earbuds.</sys:String>
 
     <!--Advanced page-->
     <sys:String x:Key="adv_header">Advanced settings</sys:String>
+    <sys:String x:Key="adv_voice_commands">Voice commands</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection">Auto switch left and right</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection_desc">Assign left and right audio channels based on which ear each earbud is in.</sys:String>
+    <sys:String x:Key="adv_voice_commands_desc">Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</sys:String>
     <sys:String x:Key="adv_seamless">Seamless earbud connection</sys:String>
     <sys:String x:Key="adv_seamless_desc">Switch quickly to nearby devices without disconnecting your earbuds or turning on pairing mode</sys:String>
     <sys:String x:Key="adv_pause_playback">Pause playback if earbuds are taken off</sys:String>
@@ -585,6 +615,8 @@ You might need to manually reconnect your earbuds.</sys:String>
     <sys:String x:Key="adv_callpath_desc">Play calls through your earbuds when they're in your ears and through your computer speaker when they're not</sys:String>
     <sys:String x:Key="adv_extra_clear_call">Sharpen call sound</sys:String>
     <sys:String x:Key="adv_extra_clear_call_desc">Boost call clarity. Most useful when you're somewhere noisy and using earbuds. Uses more battery.</sys:String>
+    <sys:String x:Key="adv_adjust_sound_sync">Game mode</sys:String>
+    <sys:String x:Key="adv_adjust_sound_sync_desc">Minimize audio latency (only works when using SSC bluetooth codec)</sys:String>
     <sys:String x:Key="adv_passthrough">Relieve pressure with ambient sound</sys:String>
     <sys:String x:Key="adv_passthrough_desc">This can prevent a feeling of stuffiness or compression when you're not using active noise canceling</sys:String>
     <sys:String x:Key="adv_hotkey">Keyboard hotkeys</sys:String>

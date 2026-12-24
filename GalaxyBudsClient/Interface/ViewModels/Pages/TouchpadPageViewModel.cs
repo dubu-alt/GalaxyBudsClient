@@ -17,6 +17,8 @@ using GalaxyBudsClient.Model.Constants;
 using GalaxyBudsClient.Model.Specifications;
 using GalaxyBudsClient.Platform;
 using GalaxyBudsClient.Utils.Interface;
+using ReactiveUI;
+using Serilog;
 
 namespace GalaxyBudsClient.Interface.ViewModels.Pages;
 
@@ -39,6 +41,7 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
     private void OnConnected(object? sender, EventArgs e)
     {
         UpdateTouchActions();
+        this.RaisePropertyChanged(nameof(NoiseControlCycleModeOptions));
     }
 
     private void OnLanguageUpdated()
@@ -49,11 +52,17 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
 
     private void OnExtendedStatusUpdate(object? sender, ExtendedStatusUpdateDecoder e)
     {
-        using var suppressor = SuppressChangeNotifications();
+        // Keep the open page in sync without sending the received settings back.
+        _syncingSettings = true;
+        try { ApplyTouchSettings(e); }
+        finally { _syncingSettings = false; }
+    }
 
+    private void ApplyTouchSettings(ExtendedStatusUpdateDecoder e)
+    {
         LeftAction = e.TouchpadOptionL;
         RightAction = e.TouchpadOptionR;
-        IsTouchpadLocked = e.TouchpadLock;
+        IsTouchpadLocked = BluetoothImpl.Instance.DeviceSpec.Supports(Features.TouchpadLock) && e.TouchpadLock;
         IsDoubleTapVolumeEnabled = e.OutsideDoubleTap;
 
         if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AdvancedTouchLock))
@@ -61,7 +70,14 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
             IsSingleTapGestureEnabled = e.SingleTapOn;
             IsDoubleTapGestureEnabled = e.DoubleTapOn;
             IsTripleTapGestureEnabled = e.TripleTapOn;
-            IsHoldGestureEnabled = e.TouchHoldOn;
+            IsHoldGestureEnabled = BluetoothImpl.Instance.DeviceSpec.Supports(Features.TouchHoldVolume)
+                ? e.TouchpadOptionL == TouchOptions.Volume && e.TouchpadOptionR == TouchOptions.Volume
+                : e.TouchHoldOn;
+
+            if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AdvancedTouchLockSwipe))
+            {
+                IsSwipeGestureEnabled = e.SwipeOn;
+            }
 
             if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AdvancedTouchLockForCalls))
             {
@@ -79,30 +95,15 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
 
         if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.NoiseControlModeDualSide))
         {
-            NoiseControlCycleMode = e switch
-            {
-                { NoiseControlTouchLeftAnc: true, NoiseControlTouchLeftOff: true } => NoiseControlCycleModes.AncOff,
-                { NoiseControlTouchLeftAmbient: true, NoiseControlTouchLeftOff: true } => NoiseControlCycleModes.AmbOff,
-                { NoiseControlTouchLeftAmbient: true, NoiseControlTouchLeftAnc: true } => NoiseControlCycleModes.AncAmb,
-                _ => NoiseControlCycleModes.Unknown
-            };
-            NoiseControlCycleModeRight = e switch
-            {
-                { NoiseControlTouchAnc: true, NoiseControlTouchOff: true } => NoiseControlCycleModes.AncOff,
-                { NoiseControlTouchAmbient: true, NoiseControlTouchOff: true } => NoiseControlCycleModes.AmbOff,
-                { NoiseControlTouchAmbient: true, NoiseControlTouchAnc: true } => NoiseControlCycleModes.AncAmb,
-                _ => NoiseControlCycleModes.Unknown
-            };
+            NoiseControlCycleMode = ToCycleMode(e.NoiseControlTouchLeftAnc, e.NoiseControlTouchLeftAmbient,
+                e.NoiseControlTouchLeftAdaptive, e.NoiseControlTouchLeftOff);
+            NoiseControlCycleModeRight = ToCycleMode(e.NoiseControlTouchAnc, e.NoiseControlTouchAmbient,
+                e.NoiseControlTouchAdaptive, e.NoiseControlTouchOff);
         }
         else
         {
-            NoiseControlCycleMode = e switch
-            {
-                { NoiseControlTouchAnc: true, NoiseControlTouchOff: true } => NoiseControlCycleModes.AncOff,
-                { NoiseControlTouchAmbient: true, NoiseControlTouchOff: true } => NoiseControlCycleModes.AmbOff,
-                { NoiseControlTouchAmbient: true, NoiseControlTouchAnc: true } => NoiseControlCycleModes.AncAmb,
-                _ => NoiseControlCycleModes.Unknown
-            };
+            NoiseControlCycleMode = ToCycleMode(e.NoiseControlTouchAnc, e.NoiseControlTouchAmbient,
+                false, e.NoiseControlTouchOff);
         }
 
         UpdateEditStates();
@@ -110,13 +111,21 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
 
     private async void OnPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (_syncingSettings)
+            return;
+
         switch (args.PropertyName)
         {
+            case nameof(IsHoldGestureEnabled) when BluetoothImpl.Instance.DeviceSpec.Supports(Features.TouchHoldVolume):
+                var action = IsHoldGestureEnabled ? TouchOptions.Volume : TouchOptions.Off;
+                await BluetoothImpl.Instance.SendAsync(new SetTouchOptionsEncoder { LeftAction = action, RightAction = action });
+                break;
             case nameof(IsSingleTapGestureEnabled):
             case nameof(IsDoubleTapGestureEnabled):
             case nameof(IsDoubleTapGestureForCallsEnabled):
             case nameof(IsTripleTapGestureEnabled):
             case nameof(IsHoldGestureEnabled):
+            case nameof(IsSwipeGestureEnabled):
             case nameof(IsHoldGestureForCallsEnabled):
             case nameof(IsTouchpadLocked):
                 if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AdvancedTouchLock))
@@ -129,7 +138,8 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
                         TripleTapOn = IsTripleTapGestureEnabled,
                         HoldTapOn = IsHoldGestureEnabled,
                         DoubleTapCallOn = IsDoubleTapGestureForCallsEnabled,
-                        HoldTapCallOn = IsHoldGestureForCallsEnabled
+                        HoldTapCallOn = IsHoldGestureForCallsEnabled,
+                        SwipeOn = IsSwipeGestureEnabled
                     });
                 }
                 else
@@ -143,7 +153,22 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
                 await BluetoothImpl.Instance.SendRequestAsync(MsgIds.OUTSIDE_DOUBLE_TAP,
                     IsDoubleTapVolumeEnabled);
                 break;
-            case nameof(NoiseControlCycleMode) or nameof(NoiseControlCycleModeRight):
+            case nameof(NoiseControlCycleMode):
+            case nameof(NoiseControlCycleModeRight):
+                // Only reject the side the user just changed. The other side
+                // is echoed back as-is, so a device state we do not offer in
+                // the dropdown must not block an otherwise valid change.
+                var changingRight = args.PropertyName == nameof(NoiseControlCycleModeRight) &&
+                                    BluetoothImpl.Instance.DeviceSpec.Supports(Features.NoiseControlModeDualSide);
+                if (!IsValidCycleMode(changingRight ? NoiseControlCycleModeRight : NoiseControlCycleMode))
+                {
+                    Log.Warning("TouchpadPage: Not sending noise control cycle mode, " +
+                                "requested side is in an unsupported state " +
+                                "(left={Left}, right={Right})",
+                        NoiseControlCycleMode, NoiseControlCycleModeRight);
+                    break;
+                }
+
                 await BluetoothImpl.Instance.SendAsync(new TouchAndHoldNoiseControls
                 {
                     CycleMode = NoiseControlCycleMode,
@@ -153,6 +178,9 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
                 break;
             case nameof(LeftAction):
             case nameof(RightAction):
+                if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.TouchHoldVolume))
+                    break;
+
                 await BluetoothImpl.Instance.SendAsync(new SetTouchOptionsEncoder
                 {
                     LeftAction = LeftAction,
@@ -182,15 +210,61 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
         {
             switch (e)
             {
-                case Event.LockTouchpadToggle:
+                case Event.LockTouchpadToggle when EventDispatcher.CheckDeviceSupport(e):
                     IsTouchpadLocked = !IsTouchpadLocked;
                     EventDispatcher.Instance.Dispatch(Event.UpdateTrayIcon);
                     break;
-                case Event.ToggleDoubleEdgeTouch:
+                case Event.ToggleDoubleEdgeTouch when EventDispatcher.CheckDeviceSupport(e):
                     IsDoubleTapVolumeEnabled = !IsDoubleTapVolumeEnabled;
                     break;
             }
         });
+    }
+
+    /// <summary>
+    /// Maps the per-side noise control flags reported by the earbuds to a
+    /// <see cref="NoiseControlCycleModes"/> bitmask value. Unknown
+    /// combinations are preserved instead of being zeroed so that editing
+    /// one side does not overwrite the other.
+    /// </summary>
+    private static NoiseControlCycleModes ToCycleMode(bool anc, bool ambient, bool adaptive, bool off)
+    {
+        var mask = (anc ? 8 : 0) | (ambient ? 1 : 0) | (adaptive ? 2 : 0) | (off ? 4 : 0);
+        return (NoiseControlCycleModes)mask;
+    }
+
+    /// <summary>
+    /// Adaptive bit of the Buds3+ noise control cycle bitmask
+    /// (Ambient=1, Adaptive=2, Off=4, ANC=8).
+    /// </summary>
+    private const NoiseControlCycleModes AdaptiveFlag = (NoiseControlCycleModes)0x02;
+
+    /// <summary>
+    /// Cycle modes offered in the touch-and-hold dropdowns. Adaptive
+    /// combinations are only offered on devices that support
+    /// <see cref="Features.NoiseControlAdaptive"/>.
+    /// </summary>
+    public NoiseControlCycleModes[] NoiseControlCycleModeOptions =>
+        Enum.GetValues<NoiseControlCycleModes>()
+            .Where(IsValidCycleMode)
+            .ToArray();
+
+    private static bool IsValidCycleMode(NoiseControlCycleModes mode)
+    {
+        if (mode == NoiseControlCycleModes.Unknown)
+        {
+            return false;
+        }
+
+        if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.NoiseControlAdaptive))
+        {
+            return true;
+        }
+
+        // Below Buds4 the encoder only supports two-mode combinations
+        // (exactly two of Ambient/ANC/Off; no Adaptive bit).
+        return (mode & AdaptiveFlag) == 0 &&
+               System.Numerics.BitOperations.PopCount((uint)mode) == 2;
     }
 
     private void UpdateEditStates()
@@ -220,6 +294,7 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
 
     private void UpdateTouchActions()
     {
+        this.RaisePropertyChanged(nameof(HoldGestureDescription));
         foreach (var device in DevicesExtensions.GetValues())
         {
             var table = BluetoothImpl.Instance.DeviceSpec.TouchMap.LookupTable;
@@ -245,6 +320,11 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
         }
     }
 
+    public string HoldGestureDescription => BluetoothImpl.Instance.DeviceSpec.Supports(Features.TouchHoldVolume)
+        ? Strings.TouchoptionVolume
+        : Strings.TouchpadGestureHoldDesc;
+
+    private bool _syncingSettings;
     [Reactive] private IEnumerable<TouchOptions>? _leftActions;
     [Reactive] private IEnumerable<TouchOptions>? _rightActions;
     [Reactive] private TouchOptions _leftAction;
@@ -254,10 +334,12 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
 
     [Reactive] private bool _isTouchpadLocked;
     [Reactive] private bool _isDoubleTapVolumeEnabled;
+
     [Reactive] private bool _isSingleTapGestureEnabled;
     [Reactive] private bool _isDoubleTapGestureEnabled;
     [Reactive] private bool _isTripleTapGestureEnabled;
     [Reactive] private bool _isHoldGestureEnabled;
+    [Reactive] private bool _isSwipeGestureEnabled;
     [Reactive] private bool _isDoubleTapGestureForCallsEnabled;
     [Reactive] private bool _isHoldGestureForCallsEnabled;
     

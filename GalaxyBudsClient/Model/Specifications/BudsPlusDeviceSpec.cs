@@ -10,6 +10,7 @@ public class BudsPlusDeviceSpec : IDeviceSpec
 {
     public Dictionary<Features, FeatureRule?> Rules => new()
     {
+        { Features.TouchpadLock, null },
         { Features.AmbientSound, null },
         { Features.AmbientSidetone, new FeatureRule(8)  },
         { Features.AmbientExtraLoud, new FeatureRule(9)  },
@@ -27,6 +28,7 @@ public class BudsPlusDeviceSpec : IDeviceSpec
         { Features.DeviceColor, null },
         { Features.SmartThingsFind, new FeatureRule(12) },
         { Features.UsageReport, null },
+        { Features.AdjustSoundSync, null },
         { Features.HiddenAtMode, null }
     };
         

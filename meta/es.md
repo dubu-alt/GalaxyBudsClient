@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>24%</td><td>453 missing string(s)</td></tr>
+<tr><td>23%</td><td>485 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -123,6 +123,8 @@ If the official Samsung Wearable app is active alongside this app, connection is
 <tr><td><code>touchpad_gesture_triple_desc</code></td><td>Play previous track</td></tr>
 <tr><td><code>touchpad_gesture_hold</code></td><td>Touch and hold</td></tr>
 <tr><td><code>touchpad_gesture_hold_desc</code></td><td>Execute custom action</td></tr>
+<tr><td><code>touchpad_gesture_swipe</code></td><td>Swipe</td></tr>
+<tr><td><code>touchpad_gesture_swipe_desc</code></td><td>Swipe up or down to adjust the volume</td></tr>
 <tr><td><code>touchpad_gesture_double_for_call</code></td><td>Double tap during call</td></tr>
 <tr><td><code>touchpad_gesture_double_for_call_desc</code></td><td>Answer call or end call</td></tr>
 <tr><td><code>touchpad_gesture_hold_for_call</code></td><td>Touch and hold during call</td></tr>
@@ -137,6 +139,14 @@ If the official Samsung Wearable app is active alongside this app, connection is
 <tr><td><code>touchpad_noise_control_mode_anc_amb</code></td><td>ANC ↔ Ambient sound</td></tr>
 <tr><td><code>touchpad_noise_control_mode_anc_off</code></td><td>ANC ↔ Off</td></tr>
 <tr><td><code>touchpad_noise_control_mode_amb_off</code></td><td>Ambient sound ↔ Off</td></tr>
+<tr><td><code>touchpad_noise_control_mode_anc_adaptive</code></td><td>ANC ↔ Adaptive</td></tr>
+<tr><td><code>touchpad_noise_control_mode_amb_adaptive</code></td><td>Ambient sound ↔ Adaptive</td></tr>
+<tr><td><code>touchpad_noise_control_mode_adaptive_off</code></td><td>Adaptive ↔ Off</td></tr>
+<tr><td><code>touchpad_noise_control_mode_anc_amb_off</code></td><td>ANC ↔ Ambient sound ↔ Off</td></tr>
+<tr><td><code>touchpad_noise_control_mode_anc_adaptive_amb</code></td><td>ANC ↔ Adaptive ↔ Ambient sound</td></tr>
+<tr><td><code>touchpad_noise_control_mode_anc_adaptive_off</code></td><td>ANC ↔ Adaptive ↔ Off</td></tr>
+<tr><td><code>touchpad_noise_control_mode_amb_adaptive_off</code></td><td>Ambient sound ↔ Adaptive ↔ Off</td></tr>
+<tr><td><code>touchpad_noise_control_mode_all</code></td><td>All modes</td></tr>
 <tr><td><code>cact_function_param</code></td><td>Function</td></tr>
 <tr><td><code>cact_hotkey_param</code></td><td>Hotkey</td></tr>
 <tr><td><code>cact_path_param</code></td><td>File path</td></tr>
@@ -298,7 +308,8 @@ Measure level: Select a vertical span to measure the battery level difference be
 <tr><td><code>settings_multipoint_auto_description</code></td><td>Your earbuds normally drop your phone as soon as a non-Samsung device connects, unless the Galaxy Wearable app is signed in. Enabling this writes the missing version marker to your earbuds every time they connect, which lets both devices stay connected. The earbuds keep the marker only until they power down, so putting them back in the case clears it.</td></tr>
 <tr><td><code>settings_multipoint_apply</code></td><td>Apply now</td></tr>
 <tr><td><code>settings_multipoint_apply_description</code></td><td>Write the marker again. Your earbuds will briefly disconnect and reconnect.</td></tr>
-<tr><td><code>settings_multipoint_applied</code></td><td>Multipoint unlocked. Connect your phone to test it.</td></tr>
+<tr><td><code>settings_multipoint_applied</code></td><td>The earbuds confirmed the multipoint setting. Connect a second device to test it.</td></tr>
+<tr><td><code>settings_multipoint_unconfirmed</code></td><td>The earbuds did not confirm the multipoint setting. Connect a second device to check whether both stay connected.</td></tr>
 <tr><td><code>settings_multipoint_failed</code></td><td>Could not unlock multipoint. Make sure your earbuds are connected and try again.</td></tr>
 <tr><td><code>factory_confirmation</code></td><td>Are you sure you want to reset your earbuds to factory settings?
 This will remove all data and settings from your earbuds.
@@ -331,12 +342,24 @@ Make sure both earbuds are turned on before continuing.</td></tr>
 <tr><td><code>eq_stereo_balance_neutral</code></td><td>Neutral</td></tr>
 <tr><td><code>nc_header</code></td><td>Noise control</td></tr>
 <tr><td><code>nc_as_anc_description</code></td><td>Reduce background noises</td></tr>
+<tr><td><code>nc_adaptive_description</code></td><td>Automatically blend ANC and ambient sound based on your surroundings</td></tr>
+<tr><td><code>nc_auto_pause</code></td><td>Auto pause and resume</td></tr>
+<tr><td><code>nc_auto_pause_description</code></td><td>Pause media playback when removing an earbud and resume when worn again</td></tr>
+<tr><td><code>nc_adaptive_volume</code></td><td>Adaptive volume</td></tr>
+<tr><td><code>nc_adaptive_volume_description</code></td><td>Automatically adjust the media volume based on your environment</td></tr>
+<tr><td><code>nc_siren_detect</code></td><td>Siren detection</td></tr>
+<tr><td><code>nc_siren_detect_description</code></td><td>Lower the media volume automatically when a siren is detected nearby</td></tr>
+<tr><td><code>nc_loud_sound_reduction</code></td><td>Loud sound reduction</td></tr>
+<tr><td><code>nc_loud_sound_reduction_description</code></td><td>Reduce the volume of loud noises in ambient sound mode</td></tr>
+<tr><td><code>eq_adaptive</code></td><td>Adaptive EQ</td></tr>
+<tr><td><code>eq_adaptive_description</code></td><td>Optimize the sound automatically based on the fit of the earbuds</td></tr>
 <tr><td><code>nc_one_earbud</code></td><td>Noise controls with one earbud</td></tr>
 <tr><td><code>nc_one_earbud_description</code></td><td>Noise controls normally require two earbuds to prevent discomfort, enable this to allow it with only one earbud</td></tr>
 <tr><td><code>nc_anc_level</code></td><td>High sensitivity</td></tr>
 <tr><td><code>nc_anc_level_description</code></td><td>Stronger noise cancelling effect</td></tr>
+<tr><td><code>nc_anc_strength</code></td><td>Noise cancelling strength</td></tr>
 <tr><td><code>nc_ambient</code></td><td>Customize ambient sound</td></tr>
-<tr><td><code>nc_ambient_description</code></td><td>Configure ambient sound tone and volume (if available)</td></tr>
+<tr><td><code>nc_ambient_description</code></td><td>Adjust ambient sound volume and other settings available for your earbuds</td></tr>
 <tr><td><code>nc_voicedetect</code></td><td>Conversation detection</td></tr>
 <tr><td><code>nc_voicedetect_description</code></td><td>When your voice is detected, automatically turn on Ambient sound and lower media volume to make conversation easier</td></tr>
 <tr><td><code>nc_voicedetect_timeout</code></td><td>Conversation timeout</td></tr>
@@ -348,6 +371,9 @@ Make sure both earbuds are turned on before continuing.</td></tr>
 <tr><td><code>nc_as_custom_volume_l</code></td><td>Ambient sound volume (left)</td></tr>
 <tr><td><code>nc_as_custom_volume_r</code></td><td>Ambient sound volume (right)</td></tr>
 <tr><td><code>nc_as_custom_tone</code></td><td>Ambient sound tone</td></tr>
+<tr><td><code>nc_as_voice_boost</code></td><td>Boost voices in front of you</td></tr>
+<tr><td><code>nc_as_voice_boost_description</code></td><td>Wear at least one earbud and end any calls before adjusting this setting.</td></tr>
+<tr><td><code>nc_as_noise_reduction</code></td><td>Background noise reduction</td></tr>
 <tr><td><code>nc_as_custom_tone_clear</code></td><td>Clear</td></tr>
 <tr><td><code>nc_as_custom_tone_soft</code></td><td>Soft</td></tr>
 <tr><td><code>nc_as_custom_tone_neutral</code></td><td>Neutral</td></tr>
@@ -359,12 +385,18 @@ Make sure both earbuds are turned on before continuing.</td></tr>
 <tr><td><code>as_scale_moderate</code></td><td>Moderate</td></tr>
 <tr><td><code>as_scale_high</code></td><td>High</td></tr>
 <tr><td><code>as_scale_extraloud</code></td><td>Extra loud</td></tr>
+<tr><td><code>adv_voice_commands</code></td><td>Voice commands</td></tr>
+<tr><td><code>adv_automatic_ear_detection</code></td><td>Auto switch left and right</td></tr>
+<tr><td><code>adv_automatic_ear_detection_desc</code></td><td>Assign left and right audio channels based on which ear each earbud is in.</td></tr>
+<tr><td><code>adv_voice_commands_desc</code></td><td>Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</td></tr>
 <tr><td><code>adv_pause_playback</code></td><td>Pause playback if earbuds are taken off</td></tr>
 <tr><td><code>adv_pause_playback_desc</code></td><td>Sends a global play/pause state change event when both of the proximity sensors are uncovered (Desktop only)</td></tr>
 <tr><td><code>adv_callpath</code></td><td>In-ear detection for calls</td></tr>
 <tr><td><code>adv_callpath_desc</code></td><td>Play calls through your earbuds when they're in your ears and through your computer speaker when they're not</td></tr>
 <tr><td><code>adv_extra_clear_call</code></td><td>Sharpen call sound</td></tr>
 <tr><td><code>adv_extra_clear_call_desc</code></td><td>Boost call clarity. Most useful when you're somewhere noisy and using earbuds. Uses more battery.</td></tr>
+<tr><td><code>adv_adjust_sound_sync</code></td><td>Game mode</td></tr>
+<tr><td><code>adv_adjust_sound_sync_desc</code></td><td>Minimize audio latency (only works when using SSC bluetooth codec)</td></tr>
 <tr><td><code>adv_passthrough</code></td><td>Relieve pressure with ambient sound</td></tr>
 <tr><td><code>adv_passthrough_desc</code></td><td>This can prevent a feeling of stuffiness or compression when you're not using active noise canceling</td></tr>
 <tr><td><code>adv_hotkey</code></td><td>Keyboard hotkeys</td></tr>

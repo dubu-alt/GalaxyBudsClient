@@ -82,9 +82,9 @@ public static class Program
         if (!Settings.Data.DisableCrashReporting)
         {
             CrashReports.SetupCrashHandler();
+            // Sentry 7: the Serilog sink no longer initializes the SDK; SentrySdk.Init above is the only init point
             config = config.WriteTo.Sentry(o =>
             {
-                o.InitializeSdk = false;
                 o.MinimumBreadcrumbLevel = LogEventLevel.Debug;
                 o.MinimumEventLevel = LogEventLevel.Fatal;
             });
@@ -147,6 +147,12 @@ public static class Program
             {
                 // https://github.com/AvaloniaUI/Avalonia/issues/14577
                 DisableSetProcessName = true
+            })
+            .With(new AvaloniaNativePlatformOptions
+            {
+                // Native popup windows (ComboBox dropdowns, flyouts) don't open or render empty on macOS 27;
+                // render them as overlays inside the owning window instead
+                OverlayPopups = true
             })
             .UsePlatformDetect()
             .LogToTrace()

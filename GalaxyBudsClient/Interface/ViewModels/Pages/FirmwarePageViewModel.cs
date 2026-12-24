@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -19,6 +19,8 @@ using GalaxyBudsClient.Model.Specifications;
 using GalaxyBudsClient.Platform;
 using GalaxyBudsClient.Utils.Extensions;
 using Serilog;
+using Symbol = FluentIcons.Common.Symbol;
+using SymbolIconSource = FluentIcons.Avalonia.Fluent.SymbolIconSource;
 
 namespace GalaxyBudsClient.Interface.ViewModels.Pages;
 
@@ -94,16 +96,16 @@ public partial class FirmwarePageViewModel : SubPageViewModelBase
             return;
         }
         
-        var downloadDialog = new TaskDialog
+        var downloadDialog = new FATaskDialog
         {
             Header = Strings.FwSelectDownloading,
             Buttons = [],
-            IconSource = new SymbolIconSource { Symbol = Symbol.Download },
+            IconSource = new SymbolIconSource { Symbol = Symbol.ArrowDownload },
             SubHeader = Strings.PleaseWait,
             XamlRoot = MainView.Instance,
             ShowProgressBar = true
         };
-        downloadDialog.SetProgressBarState(0, TaskDialogProgressState.Indeterminate);
+        downloadDialog.SetProgressBarState(0, FATaskDialogProgressState.Indeterminate);
         _ = downloadDialog.ShowAsync(true);
         
         byte[] binary;
@@ -279,6 +281,19 @@ public partial class FirmwarePageViewModel : SubPageViewModelBase
     
     private async Task BeginTransfer(FirmwareBinary binary)
     {
+        // The device can change while the confirmation dialog is open.
+        var model = DeviceMessageCache.Instance.DebugSku?.ModelFromSku() ?? BluetoothImpl.Instance.CurrentModel;
+        if (DeviceSpecHelper.FindByModel(model)?.Supports(Features.FirmwareUpdates) != true ||
+            binary.DetectedModel is { } target && target != model)
+        {
+            await new MessageBox
+            {
+                Title = Strings.FwSelectVerifyFail,
+                Description = Strings.FwSelectUnsupportedSelection
+            }.ShowAsync();
+            return;
+        }
+
         var dialog = new FirmwareUpdateDialog();
         await dialog.BeginTransfer(binary);
         await dialog.ShowAsync(true);

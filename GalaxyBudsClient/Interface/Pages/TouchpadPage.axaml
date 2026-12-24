@@ -26,6 +26,10 @@
             </Interaction.Behaviors>
             
             <controls:SettingsGroup>
+                <Interaction.Behaviors>
+                    <ext:RequiresFeatureBehavior Feature="TouchpadLock" />
+                </Interaction.Behaviors>
+
                 <controls:SettingsSwitchItem
                     Content="{ext:Translate {x:Static i18N:Keys.TouchpadLock}}"
                     Description="{ext:Translate {x:Static i18N:Keys.TouchpadGesturesDescription}}"
@@ -34,6 +38,9 @@
             </controls:SettingsGroup>
 
             <controls:SettingsGroup>
+                <Interaction.Behaviors>
+                    <ext:RequiresFeatureBehavior Feature="TouchHoldVolume" Not="True" />
+                </Interaction.Behaviors>
                 <controls:SettingsGroup.IsEnabled>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="!IsTouchpadLocked" />
@@ -80,7 +87,7 @@
                     Description="{ext:Translate {x:Static i18N:Keys.TouchpadNoiseControlModeDesc}}"
                     Symbol="ArrowRepeatAll"
                     IsEnabled="{Binding IsNoiseControlCycleModeEditable}"
-                    ItemsSource="{Binding ., Source={ext:NoiseControlCycleModesBindingSource}}"
+                    ItemsSource="{Binding NoiseControlCycleModeOptions}"
                     SelectedValue="{Binding NoiseControlCycleMode}">
                     <Interaction.Behaviors>
                         <ext:LocalizationAwareComboBoxBehavior /> 
@@ -93,7 +100,7 @@
                     Description="{ext:Translate {x:Static i18N:Keys.TouchpadNoiseControlModeDesc}}"
                     Symbol="ArrowRepeatAll"
                     IsEnabled="{Binding IsNoiseControlCycleModeRightEditable}"
-                    ItemsSource="{Binding ., Source={ext:NoiseControlCycleModesBindingSource}}"
+                    ItemsSource="{Binding NoiseControlCycleModeOptions}"
                     SelectedValue="{Binding NoiseControlCycleModeRight}">
                     <Interaction.Behaviors>
                         <ext:LocalizationAwareComboBoxBehavior /> 
@@ -148,11 +155,21 @@
                 
                 <controls:SettingsSwitchItem
                     Content="{ext:Translate {x:Static i18N:Keys.TouchpadGestureHold}}"
-                    Description="{ext:Translate {x:Static i18N:Keys.TouchpadGestureHoldDesc}}"
+                    Description="{Binding HoldGestureDescription}"
                     Symbol="TapSingle"
                     IsChecked="{Binding IsHoldGestureEnabled}">
                     <Interaction.Behaviors>
                         <ext:RequiresFeatureBehavior Feature="AdvancedTouchLock" />
+                    </Interaction.Behaviors>
+                </controls:SettingsSwitchItem>
+
+                <controls:SettingsSwitchItem
+                    Content="{ext:Translate {x:Static i18N:Keys.TouchpadGestureSwipe}}"
+                    Description="{ext:Translate {x:Static i18N:Keys.TouchpadGestureSwipeDesc}}"
+                    Symbol="ArrowBidirectionalUpDown"
+                    IsChecked="{Binding IsSwipeGestureEnabled}">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="AdvancedTouchLockSwipe" />
                     </Interaction.Behaviors>
                 </controls:SettingsSwitchItem>
 

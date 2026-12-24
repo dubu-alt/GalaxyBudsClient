@@ -18,6 +18,7 @@ public class Buds3ProDeviceSpec : IDeviceSpec
         { Features.FirmwareUpdates, null },
         { Features.DetectConversations, null },
         { Features.NoiseControl, null },
+        { Features.TouchpadLock, null },
         { Features.NoiseControlModeDualSide, null },
         { Features.GamingMode, null },
         { Features.CaseBattery, null },
@@ -25,7 +26,6 @@ public class Buds3ProDeviceSpec : IDeviceSpec
         { Features.SpatialSensor, null },
         { Features.BixbyWakeup, null },
         { Features.GearFitTest, null },
-        { Features.ExtraClearCallSound, null },
         { Features.AmbientExtraLoud, null },
         { Features.AmbientSound, null },
         { Features.Anc, null },
@@ -45,6 +45,7 @@ public class Buds3ProDeviceSpec : IDeviceSpec
         { Features.Rename, null },
         { Features.SmartThingsFind, null },
         { Features.UsageReport, null },
+        { Features.AdjustSoundSync, null },
         { Features.HotCommandLanguageUpdate, new FeatureRule(2) }
     };
         

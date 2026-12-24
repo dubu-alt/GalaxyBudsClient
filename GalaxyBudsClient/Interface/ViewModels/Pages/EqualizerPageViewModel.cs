@@ -59,7 +59,7 @@ public partial class EqualizerPageViewModel : MainPageViewModelBase
         await BluetoothImpl.Instance.SendAsync(new SetEqualizerEncoder
         {
             IsEnabled = true,
-            Preset = CustomEqPresetIndex
+            Preset = SetEqualizerEncoder.CustomPresetFor(BluetoothImpl.Instance.CurrentModel)
         });
         SaveBandsToActiveSlot();
         PersistCustomEq();
@@ -320,6 +320,9 @@ public partial class EqualizerPageViewModel : MainPageViewModelBase
             case nameof(StereoBalance):
                 await BluetoothImpl.Instance.SendRequestAsync(MsgIds.SET_HEARING_ENHANCEMENTS, (byte)StereoBalance);
                 break;
+            case nameof(IsAdaptiveEqEnabled):
+                await BluetoothImpl.Instance.SendRequestAsync(MsgIds.ADAPTIVE_EQ_CONTROL, IsAdaptiveEqEnabled);
+                break;
         }
         }
         catch (Exception ex)
@@ -371,7 +374,7 @@ public partial class EqualizerPageViewModel : MainPageViewModelBase
             else
             {
                 IsEqEnabled = e.EqualizerMode != 0;
-                IsCustomEqEnabled = e.EqualizerMode == CustomEqPresetIndex + 1;
+                IsCustomEqEnabled = e.EqualizerMode == SetEqualizerEncoder.CustomPresetFor(e.TargetModel) + 1;
                 // If EQ disabled, set to Dynamic (2) by default; keep the preset
                 // untouched while the custom preset is active (its index is out of range)
                 if (e.EqualizerMode == 0)
@@ -381,6 +384,7 @@ public partial class EqualizerPageViewModel : MainPageViewModelBase
             }
 
             StereoBalance = e.HearingEnhancements;
+            IsAdaptiveEqEnabled = e.AdaptiveEqEnabled;
         }
 
         // SuppressChangeNotifications drops (not defers) PropertyChanged, so the band-slider
@@ -415,6 +419,7 @@ public partial class EqualizerPageViewModel : MainPageViewModelBase
     public override Control CreateView() => new EqualizerPage { DataContext = this };
     
     [Reactive] private bool _isEqEnabled;
+    [Reactive] private bool _isAdaptiveEqEnabled;
     [Reactive] private int _eqPreset;
     [Reactive] private int _stereoBalance;
     private CancellationTokenSource? _bandDebounce;
@@ -456,8 +461,6 @@ public partial class EqualizerPageViewModel : MainPageViewModelBase
     [Reactive] private int _band9;
 
     public int MaximumEqPreset => 4;
-    // Samsung preset index 6 = custom; the EQUALIZER message carries index + 1 (7)
-    public int CustomEqPresetIndex => 6;
     public override string TitleKey => Keys.EqHeader;
     public override Symbol IconKey => Symbol.DeviceEq;
     public override bool ShowsInFooter => false;

@@ -164,7 +164,9 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
     public byte CustomizeNoiseReductionLevel { init; get; }
     [Device(Models.Buds2Pro, Selector.GreaterEqual)]
     public bool CustomizeConversationBoost { init; get; }
-    [Device(Models.Buds2Pro, Selector.GreaterEqual)]
+    [Device(Models.Buds4Pro)]
+    public byte AmbientBeamforming { init; get; }
+    [Device(Models.Buds2Pro)]
     public bool ExtraClearCallSound { init; get; }
     [Device(Models.Buds2Pro, Selector.GreaterEqual)]
     public bool SpatialAudioHeadTracking { init; get; }
@@ -190,7 +192,21 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
     public byte DoublePinchAndHoldAdvanced { get; init; }
     [Device(Models.Buds3Pro, Selector.GreaterEqual)]
     public bool SirenDetect { get; init; }
-    
+    [Device(Models.Buds4, Selector.GreaterEqual)]
+    public bool AdaptiveEqEnabled { get; init; }
+    [Device(Models.Buds4, Selector.GreaterEqual)]
+    public byte QuickLaunchAdvanced { get; init; }
+    [Device(Models.Buds4Pro)]
+    public bool LoudSoundReductionEnabled { get; init; }
+    [Device(Models.Buds4Pro)]
+    public byte? AdaptiveResponseLevel { get; init; }
+    [Device(Models.BudsOn)]
+    public byte? GestureEnable { get; init; }
+    [Device(Models.BudsOn)]
+    public byte? GestureMode { get; init; }
+    [Device(Models.BudsOn)]
+    public bool? AutomaticEarDetection { get; init; }
+
     /// <remarks>
     /// Important: The parameterless constructor must only be used for unit tests
     /// </remarks>
@@ -331,21 +347,44 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                 }
                 else // >= Buds2
                 {
-                    TouchHoldOn = (msg.Payload[10] & (1 << 0)) == 1;
-                    TripleTapOn = (msg.Payload[10] & (1 << 1)) == 2;
-                    DoubleTapOn = (msg.Payload[10] & (1 << 2)) == 4;
-                    SingleTapOn = (msg.Payload[10] & (1 << 3)) == 8;
-                    TouchpadLock = (msg.Payload[10] & (1 << 7)) != 128;
+                    if (TargetModel is Models.Buds4 or Models.Buds4Pro)
+                    {
+                        // Buds4 layout, verified against the official Galaxy
+                        // Buds app: bit3 single tap, bit2 double tap, bit1
+                        // triple tap, bit0 pinch and hold, bit4/5 gestures
+                        // during calls, bit6 volume swipe, bit7 master switch.
+                        // There is no touchpad lock flag.
+                        TouchpadLock = false;
+                        SingleTapOn = (msg.Payload[10] & (1 << 3)) != 0;
+                        DoubleTapOn = (msg.Payload[10] & (1 << 2)) != 0;
+                        TripleTapOn = (msg.Payload[10] & (1 << 1)) != 0;
+                        TouchHoldOn = (msg.Payload[10] & (1 << 0)) != 0;
+                        SwipeOn = (msg.Payload[10] & (1 << 6)) != 0;
 
-                    if (DeviceSpec.Supports(Features.AdvancedTouchLockForCalls))
-                    {
-                        TouchHoldOnForCallOn = (msg.Payload[10] & (1 << 5)) == 32;
-                        DoubleTapForCallOn = (msg.Payload[10] & (1 << 4)) == 16;
+                        if (DeviceSpec.Supports(Features.AdvancedTouchLockForCalls))
+                        {
+                            DoubleTapForCallOn = (msg.Payload[10] & (1 << 4)) != 0;
+                            TouchHoldOnForCallOn = (msg.Payload[10] & (1 << 5)) != 0;
+                        }
                     }
-                    
-                    if (DeviceSpec.Supports(Features.AdvancedTouchLockSwipe))
+                    else
                     {
-                        SwipeOn = (msg.Payload[10] & (1 << 6)) == 64;
+                        TouchHoldOn = (msg.Payload[10] & (1 << 0)) == 1;
+                        TripleTapOn = (msg.Payload[10] & (1 << 1)) == 2;
+                        DoubleTapOn = (msg.Payload[10] & (1 << 2)) == 4;
+                        SingleTapOn = (msg.Payload[10] & (1 << 3)) == 8;
+                        TouchpadLock = (msg.Payload[10] & (1 << 7)) != 128;
+
+                        if (DeviceSpec.Supports(Features.AdvancedTouchLockForCalls))
+                        {
+                            TouchHoldOnForCallOn = (msg.Payload[10] & (1 << 5)) == 32;
+                            DoubleTapForCallOn = (msg.Payload[10] & (1 << 4)) == 16;
+                        }
+
+                        if (DeviceSpec.Supports(Features.AdvancedTouchLockSwipe))
+                        {
+                            SwipeOn = (msg.Payload[10] & (1 << 6)) == 64;
+                        }
                     }
                 }
 
@@ -380,7 +419,29 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                     FmmRevision = msg.Payload[20];
                 }
 
-                if (TargetModel == Models.BudsLive)
+                if (TargetModel == Models.BudsOn)
+                {
+                    // U600XXU0AZK4, revision 1. Bytes 60-62 are unrelated to the R640 noise monitor.
+                    HearingEnhancements = msg.Payload[25];
+                    CallPathControl = msg.Payload[34] == 0;
+                    var chargingStatus = msg.Payload[43];
+                    IsLeftCharging = (chargingStatus & 0x10) != 0;
+                    IsRightCharging = (chargingStatus & 0x04) != 0;
+                    IsCaseCharging = (chargingStatus & 0x01) != 0;
+                    AutoPauseResume = msg.Payload[46] == 1;
+                    HotCommandEnabled = msg.Payload[47] == 1;
+                    HotCommandLanguage = msg.Payload[48];
+                    QuickLaunchAdvanced = msg.Payload[51];
+                    HotCommandVersion = $"{msg.Payload[54]}.{msg.Payload[55]}.{msg.Payload[56]}";
+                    if (msg.Payload.Length >= 63)
+                    {
+                        GestureEnable = msg.Payload[60];
+                        GestureMode = msg.Payload[61];
+                        if (msg.Payload[62] <= 1)
+                            AutomaticEarDetection = msg.Payload[62] == 1;
+                    }
+                }
+                else if (TargetModel == Models.BudsLive)
                 {
                     if (Revision >= 5)
                     {
@@ -623,11 +684,16 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
 
                         CallPathControl = reader.ReadByte() == 0;
                         SpatialAudio = reader.ReadBoolean();
-                        CustomizeConversationBoost = reader.ReadBoolean();
+                        if (TargetModel == Models.Buds4Pro)
+                            AmbientBeamforming = reader.ReadByte(); // [36], echoed in 0x82 byte 3
+                        else
+                            CustomizeConversationBoost = reader.ReadBoolean();
                         CustomizeNoiseReductionLevel = reader.ReadByte();
                         NeckStretchCalibration = reader.ReadBoolean();
                         BixbyKeyword = reader.ReadByte();
                         HearingTestValue = reader.ReadByte(); // also called noiseReductionAmplify (Buds3Pro)
+                        if (TargetModel == Models.Buds4Pro)
+                            CustomizeConversationBoost = HearingTestValue == 1; // [40], 0x82 byte 4
                         AutoAdjustSound = HearingTestValue is not (0 or 1);
 
                         if (TargetModel is Models.BudsFe or Models.BudsCore or Models.Buds3Fe)
@@ -642,6 +708,63 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                             IsRightCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 2) == 4;
                             IsCaseCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 0) == 1;
                         }
+                        else if (TargetModel is Models.Buds4 or Models.Buds4Pro)
+                        {
+                            // Buds4 generation tail (verified against the official
+                            // Galaxy Buds app, kk/yn message parsers). An extra
+                            // autoAdjustSound byte at payload[41] shifts all
+                            // following fields compared to the Buds3 (Pro) layout.
+                            try
+                            {
+                                AutoAdjustSound = reader.ReadBoolean(); // [41]
+
+                                SpatialAudioHeadTracking = reader.ReadBoolean(); // [42]
+
+                                var chargingStatus = reader.ReadByte(); // [43]
+                                IsLeftCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 4) == 16;
+                                IsRightCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 2) == 4;
+                                IsCaseCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 0) == 1;
+
+                                ExtraClearCallSound = reader.ReadBoolean(); // [44]
+                                if (reader.PeekChar() != -1)
+                                    ExtraHighAmbientEnabled = reader.ReadBoolean(); // [45]
+                                if (reader.PeekChar() != -1)
+                                    AutoPauseResume = reader.ReadBoolean(); // [46]
+
+                                HotCommandEnabled = reader.ReadBoolean(); // [47]
+                                HotCommandLanguage = reader.ReadByte(); // [48]
+                                AdaptiveEqEnabled = reader.ReadByte() == 1; // [49]
+                                AdaptiveVolumeEnabled = reader.ReadBoolean(); // [50]
+                                QuickLaunchAdvanced = reader.ReadByte(); // [51]
+                                SirenDetect = reader.ReadBoolean(); // [52]
+                                // The firmware uses 0xFF for the reset state.
+                                AdaptSoundEnabled = reader.ReadByte() == 1; // [53]
+                            }
+                            catch (EndOfStreamException ex)
+                            {
+                                Log.Warning(ex, "Buds4 ExtendedStatusUpdate is only partially supported");
+                            }
+
+                            if (DeviceSpec.Supports(Features.HotCommandLanguageUpdate))
+                            {
+                                try
+                                {
+                                    HotCommandVersion = $"{reader.ReadByte()}.{reader.ReadByte()}.{reader.ReadByte()}"; // [54-56]
+                                }
+                                catch (EndOfStreamException ex)
+                                {
+                                    Log.Warning(ex, "Failed to read version of hot command");
+                                }
+                            }
+
+                            // R540 ends at [59]. R640 reports the two noise monitor values in
+                            // reverse order to the request. Never synthesize a missing level.
+                            if (TargetModel == Models.Buds4Pro && msg.Payload.Length >= 62)
+                            {
+                                LoudSoundReductionEnabled = msg.Payload[60] == 1;
+                                AdaptiveResponseLevel = msg.Payload[61];
+                            }
+                        }
                         else // >= Buds3
                         {
                             SpatialAudioHeadTracking = reader.ReadBoolean();
@@ -651,6 +774,8 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                             IsRightCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 2) == 4;
                             IsCaseCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 0) == 1;
 
+                            // Reported by Buds3/Buds3 Pro/Buds4/Buds4 Pro, but only exposed on Buds2 Pro.
+                            // Consume it to keep the following fields aligned.
                             ExtraClearCallSound = reader.ReadBoolean();
                             if(reader.PeekChar() != -1)
                                 ExtraHighAmbientEnabled = reader.ReadBoolean();
@@ -711,8 +836,6 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                                         Log.Warning(ex, "Failed to read version of hot command");
                                     }
                                 }
-                                
-                                // TODO: Buds4, Buds4Pro not properly implemented
                             }
                         }
                     }

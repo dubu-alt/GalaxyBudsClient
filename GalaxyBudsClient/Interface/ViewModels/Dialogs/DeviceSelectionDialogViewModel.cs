@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -24,12 +24,12 @@ public partial class DeviceSelectionDialogViewModel : ViewModelBase
     [Reactive] private Models _selectedModel;
     [Reactive] private bool _noDevices;
 
-    private readonly ContentDialog _dialog;
+    private readonly FAContentDialog _dialog;
 
     // Only used for design-time data
-    public DeviceSelectionDialogViewModel() : this(new ContentDialog()) {}
+    public DeviceSelectionDialogViewModel() : this(new FAContentDialog()) {}
     
-    public DeviceSelectionDialogViewModel(ContentDialog dialog)
+    public DeviceSelectionDialogViewModel(FAContentDialog dialog)
     {
         _dialog = dialog;
         Devices.CollectionChanged += (_, _) => NoDevices = !Devices.Any(); 
@@ -55,10 +55,10 @@ public partial class DeviceSelectionDialogViewModel : ViewModelBase
         Settings.Data.Devices.Add(device);
         
         // Hide this dialog
-        Dispatcher.UIThread.Post(() => _dialog.Hide(ContentDialogResult.Primary));
+        Dispatcher.UIThread.Post(() => _dialog.Hide(FAContentDialogResult.Primary));
 
         // Show connection dialog and begin connection
-        var cd = new ContentDialog
+        var cd = new FAContentDialog
         {
             Title = Strings.PleaseWait,
             Content = Strings.ConnlostConnecting,
@@ -79,7 +79,7 @@ public partial class DeviceSelectionDialogViewModel : ViewModelBase
     public void DoConnectCommand(BluetoothDevice device)
     {
         var spec = DeviceSpecHelper.FindByDevice(device);
-        if (spec == null || device.IsConnected == false || device.Address == string.Empty)
+        if (spec == null || !IsSelectable(device) || device.Address == string.Empty)
         {
             _ = new MessageBox
             {
@@ -111,9 +111,14 @@ public partial class DeviceSelectionDialogViewModel : ViewModelBase
 
         Devices.Clear();
         devices
-            .Where(dev => dev.IsConnected)
+            .Where(IsSelectable)
             .Where(dev => DeviceSpecHelper.FindByDevice(dev) != null)
             .ToList()
             .ForEach(x => Devices.Add(x));
     }
+
+    // On macOS 27, IOBluetooth reports paired devices as disconnected even while they are connected.
+    // The macOS backend opens the baseband connection itself before opening the RFCOMM channel,
+    // so it doesn't need the device to be connected beforehand.
+    private static bool IsSelectable(BluetoothDevice device) => device.IsConnected || PlatformUtils.IsOSX;
 }

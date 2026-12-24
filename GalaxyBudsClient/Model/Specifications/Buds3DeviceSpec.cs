@@ -16,6 +16,7 @@ public class Buds3DeviceSpec : IDeviceSpec
         { Features.CustomEqualizer, null },
         { Features.FirmwareUpdates, null },
         { Features.NoiseControl, null },
+        { Features.TouchpadLock, null },
         { Features.AmbientSound, null },
         { Features.Anc, null },
         { Features.GamingMode, null },
@@ -41,6 +42,7 @@ public class Buds3DeviceSpec : IDeviceSpec
         { Features.SpatialSensor, null  },
         { Features.SmartThingsFind, null },
         { Features.UsageReport, null },
+        { Features.AdjustSoundSync, null },
         { Features.HotCommandLanguageUpdate, new FeatureRule(2) }
     };
 

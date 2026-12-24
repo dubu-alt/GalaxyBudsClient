@@ -14,6 +14,7 @@ public class Buds2DeviceSpec : IDeviceSpec
         { Features.StereoPan, null},
         { Features.FirmwareUpdates, null },
         { Features.NoiseControl, null },
+        { Features.TouchpadLock, null },
         { Features.AmbientSound, null },
         { Features.Anc, null },
         { Features.GamingMode, null },
@@ -38,7 +39,8 @@ public class Buds2DeviceSpec : IDeviceSpec
         { Features.Rename, null },
         { Features.SpatialSensor, new FeatureRule(10) }, // 10 may be inaccurate
         { Features.SmartThingsFind, null },
-        { Features.UsageReport, null }
+        { Features.AdjustSoundSync, null },
+        { Features.UsageReport, null },
     };
 
     public Models Device => Models.Buds2;

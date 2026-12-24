@@ -16,6 +16,12 @@ public class Buds4DeviceSpec : IDeviceSpec
         { Features.CustomEqualizer, null },
         { Features.FirmwareUpdates, null },
         { Features.NoiseControl, null },
+        { Features.NoiseControlAdaptive, null },
+        { Features.AdaptiveVolume, null },
+        { Features.SirenDetect, null },
+        { Features.AutoPauseResume, null },
+        { Features.AdaptiveEq, null },
+        // R540 supports master volume but only acknowledges SET_CUSTOM_AMBIENT.
         { Features.AmbientSound, null },
         { Features.Anc, null },
         { Features.GamingMode, null },
@@ -23,11 +29,10 @@ public class Buds4DeviceSpec : IDeviceSpec
         { Features.FragmentedMessages, null },
         { Features.BixbyWakeup, null },
         { Features.GearFitTest, null },
-        { Features.DoubleTapVolume, null },
         { Features.AdvancedTouchLock, null },
         { Features.AdvancedTouchLockForCalls, null },
+        { Features.AdvancedTouchLockSwipe, null },
         { Features.NoiseControlsWithOneEarbud, null },
-        { Features.AmbientCustomize, null },
         { Features.AmbientSidetone, null },
         { Features.FmgRingWhileWearing, null },
         { Features.DebugSku, null },
@@ -41,6 +46,7 @@ public class Buds4DeviceSpec : IDeviceSpec
         { Features.SpatialSensor, null  },
         { Features.SmartThingsFind, null },
         { Features.UsageReport, null },
+        { Features.AdjustSoundSync, null },
         { Features.HotCommandLanguageUpdate, new FeatureRule(2) }
     };
 
@@ -52,8 +58,7 @@ public class Buds4DeviceSpec : IDeviceSpec
     public IEnumerable<TrayItemTypes> TrayShortcuts => Array.AsReadOnly(
         [
             TrayItemTypes.ToggleNoiseControl,
-            TrayItemTypes.ToggleEqualizer,
-            TrayItemTypes.LockTouchpad
+            TrayItemTypes.ToggleEqualizer
         ]
     );
         

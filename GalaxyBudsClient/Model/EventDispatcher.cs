@@ -36,9 +36,12 @@ public class EventDispatcher
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.Anc);
             case Event.SwitchAncSensitivity:
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.Anc)
-                       && BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncNoiseReductionLevels);
+                       && (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncNoiseReductionLevels)
+                           || BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncLevelSlider));
             case Event.SwitchAncOne:
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.NoiseControlsWithOneEarbud);
+            case Event.LockTouchpadToggle:
+                return BluetoothImpl.Instance.DeviceSpec.Supports(Features.TouchpadLock);
             case Event.ToggleDoubleEdgeTouch:
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.DoubleTapVolume);
             case Event.ToggleConversationDetect:
@@ -49,6 +52,7 @@ public class EventDispatcher
             /* INTERNAL */
             case Event.UpdateTrayIcon:
             case Event.SetNoiseControlState:
+            case Event.SetAmbientSoundVolume:
                 return false;
         }
 

@@ -229,7 +229,9 @@ namespace GalaxyBudsClient.Model
             [ModelMetadata(Name = "Galaxy Buds4", FwPattern = "SM-R540", BuildPrefix = "R540")]
             Buds4 = 12,
             [ModelMetadata(Name = "Galaxy Buds4 Pro", FwPattern = "SM-R640", BuildPrefix = "R640")]
-            Buds4Pro = 13
+            Buds4Pro = 13,
+            [ModelMetadata(Name = "Galaxy Buds On", FwPattern = "SM-U600", BuildPrefix = "U600")]
+            BudsOn = 14
         }
 
         [CompiledEnum]
@@ -298,7 +300,11 @@ namespace GalaxyBudsClient.Model
             
             [AssociatedModel(Models.Buds4Pro)] Buds4ProBlack = 359,
             [AssociatedModel(Models.Buds4Pro)] Buds4ProWhite = 360,
-            [AssociatedModel(Models.Buds4Pro)] Buds4ProApricot = 361
+            [AssociatedModel(Models.Buds4Pro)] Buds4ProApricot = 361,
+
+            [AssociatedModel(Models.BudsOn)] BudsOnBlack = 363,
+            [AssociatedModel(Models.BudsOn)] BudsOnWhite = 364,
+            [AssociatedModel(Models.BudsOn)] BudsOnBeige = 365
         }
 
         [CompiledEnum]
@@ -371,17 +377,39 @@ namespace GalaxyBudsClient.Model
             Adaptive = 3
         }
    
+        /// <summary>
+        /// Noise control modes that are cycled through by the touch-and-hold gesture.
+        /// Values are bitmasks matching the Buds3+ protocol:
+        /// Ambient=1, Adaptive=2, Off=4, ANC=8. Only combinations of two or
+        /// more modes are valid cycle configurations.
+        /// </summary>
         [CompiledEnum]
         public enum NoiseControlCycleModes
         {
-            [LocalizableDescription(Keys.TouchpadNoiseControlModeAncAmb)]
-            AncAmb = 0,
             [LocalizableDescription(Keys.TouchpadNoiseControlModeAncOff)]
-            AncOff = 1,
+            AncOff = 12,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAncAmb)]
+            AncAmb = 9,
             [LocalizableDescription(Keys.TouchpadNoiseControlModeAmbOff)]
-            AmbOff = 2,
+            AmbOff = 5,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAncAdaptive)]
+            AncAdaptive = 10,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAmbAdaptive)]
+            AmbAdaptive = 3,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAdaptiveOff)]
+            AdaptiveOff = 6,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAncAmbOff)]
+            AncAmbOff = 13,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAncAdaptiveAmb)]
+            AncAdaptiveAmb = 11,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAncAdaptiveOff)]
+            AncAdaptiveOff = 14,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAmbAdaptiveOff)]
+            AmbAdaptiveOff = 7,
+            [LocalizableDescription(Keys.TouchpadNoiseControlModeAll)]
+            All = 15,
             [IgnoreDataMember, LocalizableDescription(Keys.Unknown)]
-            Unknown = 99
+            Unknown = 0
         }
         
         [CompiledEnum]
@@ -404,7 +432,9 @@ namespace GalaxyBudsClient.Model
             [IgnoreDataMember, LocalizableDescription(Keys.TouchoptionCustom)]
             OtherL,
             [IgnoreDataMember, LocalizableDescription(Keys.TouchoptionCustom)]
-            OtherR
+            OtherR,
+            [LocalizableDescription(Keys.Off)]
+            Off
         }
         
         public enum ClientDeviceTypes
